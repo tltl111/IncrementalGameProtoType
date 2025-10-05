@@ -98,5 +98,17 @@ public class ResourceManager : MonoBehaviour
         return false;
     }
 
+    public string GetLowestProductionResourceType()
+    {
+        var rates = CalculateRates();
+        float minRate = Mathf.Min(rates.goldPerSec, rates.stonePerSec, rates.woodPerSec);
+        
+        if (rates.goldPerSec == minRate) return "gold";
+        if (rates.stonePerSec == minRate) return "stone";
+        if (rates.woodPerSec == minRate) return "wood";
+        
+        return "gold"; // fallback
+    }
+
 
 }

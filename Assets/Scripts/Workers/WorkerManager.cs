@@ -119,4 +119,45 @@ public class WorkerManager : MonoBehaviour
         // Base cost is 5 gold, increases by 3 gold per worker already assigned
         return 5 + (currentWorkers * 3);
     }
+
+    public bool HasIdleWorkers()
+    {
+        return totalWorkers > GetAssignedWorkers();
+    }
+
+    public bool CanAssignWorker(string jobType)
+    {
+        if (!HasIdleWorkers()) return false;
+        
+        int currentAssigned = GetAssignedCount(jobType);
+        string buildingName = GetBuildingNameForJob(jobType);
+        int maxCapacity = buildingManager.GetMaxWorkers(buildingName);
+        
+        return currentAssigned < maxCapacity;
+    }
+
+    string GetBuildingNameForJob(string jobType)
+    {
+        return jobType switch
+        {
+            "Farmer" => "Farm",
+            "Baker" => "Bakery", 
+            "GoldMiner" => "Gold Mine",
+            "StoneMiner" => "Quarry",
+            "WoodCutter" => "Forestry",
+            _ => ""
+        };
+    }
+
+    public bool HasAvailableCapacity()
+    {
+        // Check if any building has open slots for workers
+        int totalCapacity = buildingManager.GetMaxWorkers("Farm") +
+                           buildingManager.GetMaxWorkers("Bakery") +
+                           buildingManager.GetMaxWorkers("Gold Mine") +
+                           buildingManager.GetMaxWorkers("Quarry") +
+                           buildingManager.GetMaxWorkers("Forestry");
+        
+        return GetAssignedWorkers() < totalCapacity;
+    }
 }
